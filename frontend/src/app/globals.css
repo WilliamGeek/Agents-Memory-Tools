@@ -1,0 +1,407 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Console 设计系统 · 令牌
+   参考：Vercel Console（G 参考库 vercel-templates + G 参考版实现）
+   原则：近黑文字 / 1px 浅灰分隔 / 低饱表面 / 蓝色只做功能色
+   ============================================================ */
+:root,
+[data-theme='light'] {
+  --canvas-rgb: 250 250 250;
+  --surface-rgb: 255 255 255;
+  --surface-muted-rgb: 250 250 250;
+  --surface-sunken-rgb: 244 244 244;
+
+  --line-rgb: 234 234 234;
+  --line-strong-rgb: 212 212 212;
+
+  --ink-rgb: 10 10 10;
+  --ink-soft-rgb: 51 51 51;
+  --ink-muted-rgb: 102 102 102;
+  --ink-faint-rgb: 153 153 153;
+
+  --accent-rgb: 0 112 243;
+  --accent-ink-rgb: 0 88 208;
+  --accent-soft-rgb: 239 246 255;
+
+  --danger-rgb: 200 30 30;
+  --danger-soft-rgb: 254 242 242;
+  --ok-rgb: 6 122 70;
+  --ok-soft-rgb: 240 253 244;
+  --warn-rgb: 180 83 9;
+  --warn-soft-rgb: 255 251 235;
+
+  /* 详情语义色：指令=墨黑，思考=紫，行动=蓝 */
+  --user-rgb: 10 10 10;
+  --user-soft-rgb: 245 245 245;
+  --think-rgb: 124 58 237;
+  --think-soft-rgb: 245 243 255;
+  --act-rgb: 0 112 243;
+  --act-soft-rgb: 239 246 255;
+
+  /* 行动类别色：只用于工具短码与左侧细轨，不铺满整行 */
+  --tool-read-rgb: 0 88 208;
+  --tool-read-soft-rgb: 239 246 255;
+  --tool-write-rgb: 4 120 87;
+  --tool-write-soft-rgb: 236 253 245;
+  --tool-cmd-rgb: 180 83 9;
+  --tool-cmd-soft-rgb: 255 251 235;
+  --tool-web-rgb: 109 40 217;
+  --tool-web-soft-rgb: 245 243 255;
+  --tool-agent-rgb: 162 28 175;
+  --tool-agent-soft-rgb: 253 244 255;
+  --tool-meta-rgb: 71 85 105;
+  --tool-meta-soft-rgb: 248 250 252;
+
+  --scrim-rgb: 0 0 0;
+  --selection-rgb: 219 234 254;
+  --hit-rgb: 255 241 143;
+}
+
+[data-theme='dark'] {
+  --canvas-rgb: 10 10 10;
+  --surface-rgb: 17 17 17;
+  --surface-muted-rgb: 21 21 21;
+  --surface-sunken-rgb: 26 26 26;
+
+  --line-rgb: 38 38 38;
+  --line-strong-rgb: 64 64 64;
+
+  --ink-rgb: 237 237 237;
+  --ink-soft-rgb: 200 200 200;
+  --ink-muted-rgb: 161 161 161;
+  --ink-faint-rgb: 110 110 110;
+
+  --accent-rgb: 50 145 255;
+  --accent-ink-rgb: 130 185 255;
+  --accent-soft-rgb: 12 30 48;
+
+  --danger-rgb: 255 110 110;
+  --danger-soft-rgb: 42 18 18;
+  --ok-rgb: 84 190 130;
+  --ok-soft-rgb: 12 34 24;
+  --warn-rgb: 230 170 80;
+  --warn-soft-rgb: 38 29 12;
+
+  --user-rgb: 237 237 237;
+  --user-soft-rgb: 26 26 26;
+  --think-rgb: 196 181 253;
+  --think-soft-rgb: 30 27 46;
+  --act-rgb: 50 145 255;
+  --act-soft-rgb: 12 30 48;
+
+  /* 暗色下提高明度、压低底色饱和度 */
+  --tool-read-rgb: 130 185 255;
+  --tool-read-soft-rgb: 12 30 48;
+  --tool-write-rgb: 110 231 183;
+  --tool-write-soft-rgb: 8 33 26;
+  --tool-cmd-rgb: 252 211 77;
+  --tool-cmd-soft-rgb: 38 29 12;
+  --tool-web-rgb: 196 181 253;
+  --tool-web-soft-rgb: 30 20 55;
+  --tool-agent-rgb: 240 171 252;
+  --tool-agent-soft-rgb: 45 15 48;
+  --tool-meta-rgb: 203 213 225;
+  --tool-meta-soft-rgb: 30 35 42;
+
+  --scrim-rgb: 0 0 0;
+  --selection-rgb: 30 58 95;
+  --hit-rgb: 120 90 0;
+}
+
+* {
+  border-color: rgb(var(--line-rgb));
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: rgb(var(--canvas-rgb));
+  color: rgb(var(--ink-rgb));
+  font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(var(--selection-rgb));
+  color: rgb(var(--ink-rgb));
+}
+
+/* 细滚动条：与 Console 的 8px 轨道对齐 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line-strong-rgb));
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--ink-faint-rgb));
+  background-clip: content-box;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 焦点：1px 蓝色内环，不做大范围发光 */
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid rgb(var(--accent-rgb));
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+/* 等宽数字 */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 标签：10px 全大写 + 宽字距，Console 的分区标记 */
+.kicker {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--ink-faint-rgb));
+}
+
+.mono-xs {
+  font-family: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* 标题：紧字距，只用于拉丁/数字混排的短标题 */
+.tight {
+  letter-spacing: -0.03em;
+}
+
+/* ============================================================
+   动效：只保留 120–160ms 的位移与淡入
+   ============================================================ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.anim-fade {
+  animation: fadeIn 120ms var(--tw-ease, ease-out) both;
+}
+.anim-up {
+  animation: slideUp 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.anim-left {
+  animation: slideLeft 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.anim-down {
+  animation: slideUp 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* ============================================================
+   Markdown：正文 13.5 / 行高 1.72；代码块低对比、1px 边框
+   ============================================================ */
+.md-body {
+  color: rgb(var(--ink-soft-rgb));
+  font-size: 13.5px;
+  line-height: 1.72;
+  word-break: break-word;
+}
+.md-body > * + * {
+  margin-top: 0.66em;
+}
+.md-body h3,
+.md-body h4,
+.md-body h5,
+.md-body h6 {
+  color: rgb(var(--ink-rgb));
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.15em;
+  letter-spacing: -0.015em;
+}
+.md-body h3 {
+  font-size: 14.5px;
+}
+.md-body h4 {
+  font-size: 13.5px;
+}
+.md-body h5,
+.md-body h6 {
+  font-size: 13px;
+}
+.md-body strong {
+  color: rgb(var(--ink-rgb));
+  font-weight: 600;
+}
+.md-body a {
+  color: rgb(var(--accent-rgb));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.md-body code {
+  font-family: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  font-size: 0.92em;
+  background: rgb(var(--surface-sunken-rgb));
+  border: 1px solid rgb(var(--line-rgb));
+  border-radius: 3px;
+  padding: 0.08em 0.32em;
+  color: rgb(var(--ink-soft-rgb));
+}
+.md-body pre {
+  background: rgb(var(--surface-muted-rgb));
+  border: 1px solid rgb(var(--line-rgb));
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+.md-body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: rgb(var(--ink-soft-rgb));
+  font-size: 12px;
+  line-height: 1.62;
+}
+.md-body ul,
+.md-body ol {
+  padding-left: 1.35em;
+}
+.md-body ul {
+  list-style: disc;
+}
+.md-body ol {
+  list-style: decimal;
+}
+.md-body li + li {
+  margin-top: 0.22em;
+}
+.md-body blockquote {
+  border-left: 2px solid rgb(var(--line-strong-rgb));
+  padding-left: 12px;
+  color: rgb(var(--ink-muted-rgb));
+}
+.md-body hr {
+  border: none;
+  border-top: 1px solid rgb(var(--line-rgb));
+}
+.md-body del {
+  color: rgb(var(--ink-faint-rgb));
+}
+
+/* 会话内检索命中：黄色标记，只做一层 */
+.chat-hit {
+  background: rgb(var(--hit-rgb));
+  color: rgb(var(--ink-rgb));
+  border-radius: 2px;
+  padding: 0 1px;
+  box-shadow: 0 0 0 1px rgb(var(--hit-rgb));
+}
+.chat-hit.chat-hit-active {
+  background: rgb(var(--ink-rgb));
+  color: rgb(var(--surface-rgb));
+  box-shadow: 0 0 0 2px rgb(var(--ink-rgb));
+}
+
+/* Markdown 表格（GFM） */
+.md-table-wrap {
+  overflow-x: auto;
+  margin: 0.7em 0;
+  border: 1px solid rgb(var(--line-rgb));
+  border-radius: 6px;
+}
+.md-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.md-body th,
+.md-body td {
+  border-bottom: 1px solid rgb(var(--line-rgb));
+  border-right: 1px solid rgb(var(--line-rgb));
+  padding: 6px 10px;
+  vertical-align: top;
+}
+.md-body th:last-child,
+.md-body td:last-child {
+  border-right: none;
+}
+.md-body tbody tr:last-child td {
+  border-bottom: none;
+}
+.md-body thead th {
+  background: rgb(var(--surface-muted-rgb));
+  color: rgb(var(--ink-rgb));
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.md-body tbody tr:nth-child(even) {
+  background: rgb(var(--surface-muted-rgb));
+}
+.md-body tbody td code {
+  white-space: nowrap;
+}
+
+/* ============================================================
+   桌面壳：可拖拽的窗口顶栏（Tauri drag region 由 CSS 标记，Web 端无副作用）
+   ============================================================ */
+.app-drag {
+  -webkit-app-region: drag;
+}
+.app-no-drag,
+.app-drag button,
+.app-drag input,
+.app-drag a,
+.app-drag select {
+  -webkit-app-region: no-drag;
+}
